@@ -1,0 +1,25 @@
+[Unit]
+Description=Monthly SellerSprite external category and competitor intelligence
+OnFailure=alert@%N.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# 首轮类目识别和小样本月报冒烟通过后，才把本单元安装到 /etc/systemd/system。
+# 复用主流水线锁，最多等 15 分钟；抢不到就跳过，由人工补跑，避免排队到 07:00 主流水线。
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+ExecStart=/opt/shujuku/current/scripts/run_with_lock.sh /opt/shujuku/shared/run/company-data-nightly.lock 900 /opt/shujuku/venv/bin/python scripts/data_platform.py sync-sellersprite-market --mode monthly
+Nice=10
+CPUQuota=40%
+MemoryHigh=500M
+MemoryMax=800M
+TimeoutStartSec=3h
+
+[Install]
+WantedBy=multi-user.target

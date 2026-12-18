@@ -1,0 +1,13 @@
+[Unit]
+Description=Notify Feishu when %i fails
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+# 读 journal 需要 systemd-journal 组，否则告警正文只有 insufficient permissions。
+# 这行是告警正文能带日志的前提，不要"清理"掉。
+SupplementaryGroups=systemd-journal
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+ExecStart=/opt/shujuku/venv/bin/python scripts/notify_unit_failure.py %i

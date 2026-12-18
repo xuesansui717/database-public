@@ -1,0 +1,10 @@
+[Unit]
+Description=Notify Feishu when UPS tail prefetch fails
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+ExecStart=/opt/shujuku/venv/bin/python scripts/notify_ups_prefetch_failure.py

@@ -1,0 +1,22 @@
+[Unit]
+Description=Company data platform Lingxing people and listing owners sync
+After=network-online.target company-data-catalog.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+ExecStart=/usr/bin/flock --exclusive --wait 21600 /opt/shujuku/shared/run/company-data-nightly.lock /opt/shujuku/venv/bin/python scripts/data_platform.py sync-people
+Nice=10
+CPUQuota=80%
+MemoryHigh=800M
+MemoryMax=1200M
+TimeoutStartSec=2h
+
+[Install]
+WantedBy=multi-user.target

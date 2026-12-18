@@ -1,0 +1,14 @@
+[Unit]
+Description=Run SellerSprite own parent ASIN daily reviews at 16:05 Asia/Shanghai
+
+[Timer]
+# 2026-12-16 事项174 上线（已安装并 enable）：每天 16:05 Asia/Shanghai。
+# 美国站当地昨日在北京时间最晚 16:00 结束（PST 零点），16:05 留缓冲，17:00 前产出；
+# 近7天滚动复查由脚本 --recheck-days 7 完成，迟到评论回填原发表当地日期。
+OnCalendar=*-*-* 16:05:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-sellersprite-own-reviews-daily.service
+
+[Install]
+WantedBy=timers.target

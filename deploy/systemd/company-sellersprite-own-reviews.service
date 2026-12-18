@@ -1,0 +1,26 @@
+[Unit]
+Description=Monthly SellerSprite own parent ASIN recent review supplement
+OnFailure=alert@%N.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# 与 company-sellersprite-market 共用 4000 次/月额度，06:30 排在月报之后
+# （月报 05:00 启动，1775 次 × 1.55s ≥ 45.8 分钟，实际约 50~60 分钟）；
+# 复用主流水线锁，最多等 15 分钟；抢不到就跳过，由人工补跑。
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+ExecStart=/opt/shujuku/current/scripts/run_with_lock.sh /opt/shujuku/shared/run/company-data-nightly.lock 900 /opt/shujuku/venv/bin/python scripts/data_platform.py sync-sellersprite-own-reviews
+Nice=10
+CPUQuota=40%
+MemoryHigh=500M
+MemoryMax=800M
+TimeoutStartSec=2h
+
+[Install]
+WantedBy=multi-user.target

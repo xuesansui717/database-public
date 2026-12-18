@@ -1,0 +1,20 @@
+[Unit]
+Description=Daily company_data PostgreSQL backup (RDS pg_dump)
+OnFailure=alert@%N.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# 迁移自 root crontab(17 3 * * *)。脚本依赖 /root/.pgpass 做免密认证，
+# 且脚本文件权限为 root 700，保持以 root 运行与原crontab行为一致。
+User=root
+Group=root
+# 保留原crontab的 stdout/stderr 重定向习惯(脚本内部消息已显式写入同一文件，
+# 这里兜底捕获脚本内未显式重定向的输出，例如异常退出前的 shell 报错)。
+ExecStart=/bin/bash -c '/opt/backups/pg_backup.sh >> /opt/backups/pg_backup.log 2>&1'
+Nice=15
+TimeoutStartSec=30min
+
+[Install]
+WantedBy=multi-user.target

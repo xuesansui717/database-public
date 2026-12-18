@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh purchase orders and plans every two hours from 10:00 through 20:00
+
+[Timer]
+OnCalendar=*-*-* 10,12,14,16,18,20:00:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-data-purchase-orders-plans.service
+
+[Install]
+WantedBy=timers.target

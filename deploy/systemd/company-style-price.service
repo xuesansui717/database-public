@@ -1,0 +1,24 @@
+[Unit]
+Description=Sync style lifecycle price comparison data to Feishu Base
+OnFailure=alert@%N.service
+After=network-online.target company-data-nightly.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=HOME=/opt/shujuku
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+ExecStart=/usr/bin/flock --exclusive --wait 21600 /opt/shujuku/shared/run/company-data-nightly.lock /usr/bin/flock --exclusive --nonblock /opt/shujuku/shared/run/company-style-price.lock /opt/shujuku/venv/bin/python scripts/sync_style_price_comparison.py
+Nice=10
+CPUQuota=40%
+MemoryHigh=400M
+MemoryMax=700M
+TimeoutStartSec=30min
+
+[Install]
+WantedBy=multi-user.target

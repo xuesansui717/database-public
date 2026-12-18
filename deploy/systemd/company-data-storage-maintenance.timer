@@ -1,0 +1,13 @@
+[Unit]
+Description=Run weekly STG fact storage maintenance at 03:00 Sunday Asia/Shanghai
+
+[Timer]
+# 周日 03:00：避开 07:00/14:30 主流水线、07:30/12:00/16:30 物流、01:05 UPS 预取、
+# 02:10 ABA 搜索词与尺寸表，是全周最空的时段。
+OnCalendar=Sun *-*-* 03:00:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-data-storage-maintenance.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=Run SellerSprite own parent ASIN recent reviews on day 3 at 06:30 Asia/Shanghai
+
+[Timer]
+# 排在 company-sellersprite-market（05:00）之后，共用同月额度台账；
+# 月报固定 1775 次 × 1.55s 间隔 ≥ 45.8 分钟（实际约 50~60 分钟），
+# 06:30 启动留出 ≥ 30 分钟余量，避免等锁超时后静默跳过。
+# 默认只使用剩余自动额度，不占用 200 次人工机动额度。
+OnCalendar=*-*-03 06:30:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-sellersprite-own-reviews.service
+
+[Install]
+WantedBy=timers.target

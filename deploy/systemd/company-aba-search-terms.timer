@@ -1,0 +1,13 @@
+[Unit]
+Description=Refresh ABA search terms daily (probe only when the week is unpublished or nothing new)
+
+[Timer]
+# 每天一次：已有完成标记、目标周未发布、部门工作簿无新词根时都只做秒级探测，
+# 不会重复拉全量；新周发布后当天就会写入，不必等到下周一。
+OnCalendar=*-*-* 04:00:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-aba-search-terms.service
+
+[Install]
+WantedBy=timers.target

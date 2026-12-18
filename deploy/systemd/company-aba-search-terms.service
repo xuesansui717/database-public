@@ -1,0 +1,24 @@
+[Unit]
+Description=Refresh ABA search term rankings and Excel workbook
+OnFailure=alert@%N.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=HOME=/opt/shujuku
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/shujuku/venv/bin/python scripts/run_aba_weekly.py
+Nice=10
+CPUQuota=40%
+# Excel 合并 17 万行 × 47 列时 openpyxl 峰值较高，与主流水线一致
+MemoryHigh=1800M
+MemoryMax=2400M
+TimeoutStartSec=2h
+
+[Install]
+WantedBy=multi-user.target

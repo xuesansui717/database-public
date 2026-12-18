@@ -1,0 +1,22 @@
+[Unit]
+Description=Company data platform weekly full catalog reconciliation
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+ExecStart=/usr/bin/flock --exclusive --wait 21600 /opt/shujuku/shared/run/company-data-nightly.lock /opt/shujuku/venv/bin/python scripts/data_platform.py daily-catalog --full
+Nice=10
+CPUQuota=80%
+MemoryHigh=1200M
+MemoryMax=1600M
+TimeoutStartSec=4h
+
+[Install]
+WantedBy=multi-user.target

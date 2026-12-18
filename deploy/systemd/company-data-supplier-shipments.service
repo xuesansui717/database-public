@@ -1,0 +1,19 @@
+[Unit]
+Description=Incrementally sync company-bots supplier shipments into company_data
+OnFailure=alert@%N.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+ExecStart=/usr/bin/flock --exclusive --wait 300 /opt/shujuku/shared/run/company-data-supplier-shipments.lock /opt/shujuku/venv/bin/python scripts/data_platform.py sync-supplier-shipments --overlap-minutes 10 --batch-size 500
+Nice=10
+MemoryMax=256M
+TimeoutStartSec=10min
+

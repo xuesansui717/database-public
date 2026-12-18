@@ -1,0 +1,27 @@
+[Unit]
+Description=Company data platform serialized nightly pipeline
+OnFailure=alert@%N.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+Environment=FEISHU_BUSINESS_INVENTORY_TARGETS_FILE=/opt/shujuku/shared/feishu-business-inventory-targets.json
+ExecStart=/usr/bin/flock --exclusive --wait 21600 /opt/shujuku/shared/run/company-data-nightly.lock /opt/shujuku/venv/bin/python scripts/run_nightly_pipeline.py
+Nice=10
+CPUQuota=80%
+# 2026-08-28: 第14步五部门飞书同步经 lark-cli 写 45869 行大表时内存超 1200M
+# 配额被内核限流卡死(mem_cgroup_handle_over_high)，故上调。整机 3.5G，
+# Max=2400M 仍为系统预留约 1G。
+MemoryHigh=1800M
+MemoryMax=2400M
+TimeoutStartSec=8h
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=Run serialized company data pipeline daily at 07:00 and 14:30
+
+[Timer]
+# 2026-10-19 两班提前到 07:30/14:30；2026-10-28 起早班再提前到 07:00。
+OnCalendar=*-*-* 07:00:00 Asia/Shanghai
+OnCalendar=*-*-* 14:30:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-data-nightly.service
+
+[Install]
+WantedBy=timers.target

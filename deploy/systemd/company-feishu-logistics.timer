@@ -1,0 +1,13 @@
+[Unit]
+Description=Sync recent 3-month FBA logistics data to Feishu at 07:00, 13:00 and 17:00 Asia/Shanghai
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 Asia/Shanghai
+OnCalendar=*-*-* 13:00:00 Asia/Shanghai
+OnCalendar=*-*-* 17:00:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-feishu-logistics.service
+
+[Install]
+WantedBy=timers.target

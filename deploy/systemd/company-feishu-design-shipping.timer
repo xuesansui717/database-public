@@ -1,0 +1,11 @@
+[Unit]
+Description=Sync design request shipping information at 09:00 Asia/Shanghai
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-feishu-design-shipping.service
+
+[Install]
+WantedBy=timers.target

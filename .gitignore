@@ -1,0 +1,41 @@
+# 环境变量与本地配置（仅保留模板文件）
+.env
+.env.*
+!.env.example
+!.env.admin.example
+
+# Python 运行环境与缓存
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.coverage
+.ruff_cache/
+
+# 工具与系统文件
+.DS_Store
+.idea/
+.vscode/
+.claude/
+
+# 运行产物与本地数据
+logs/
+tmp/
+backups/
+outputs/
+reports/
+var/
+
+# 第三方 SDK 与生成的领星 API 文档（vendor/lingxing/sdk 仅占位，无项目源码）
+vendor/
+
+# 领星广告网页登录态（Cookie/CSRF）与 ERP 登录凭证永不入库
+lingxing-ads-session.json
+*lingxing*ads*session*.json
+lingxing-login.json
+*lingxing*login*.json
+
+# 历史飞书登录二维码截图（疑似登录凭证），不入库
+archive/legacy/oneoff/feishu-auth-*.png
+archive/legacy/oneoff/feishu-sheets-auth.png

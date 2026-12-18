@@ -1,0 +1,12 @@
+[Unit]
+Description=Run SellerSprite market intelligence on day 3 at 05:00 Asia/Shanghai
+
+[Timer]
+# 抓上一个自然月；第3日给卖家精灵月报留出发布时间，05:00 结束后不挤占 07:00 主流水线。
+OnCalendar=*-*-03 05:00:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-sellersprite-market.service
+
+[Install]
+WantedBy=timers.target

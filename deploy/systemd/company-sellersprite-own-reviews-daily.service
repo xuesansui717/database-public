@@ -1,0 +1,29 @@
+[Unit]
+Description=Daily SellerSprite own parent ASIN review sync and daily coverage status
+OnFailure=alert@%N.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# 2026-12-16 事项174 上线（已安装并 enable）。
+# 每天 16:05 Asia/Shanghai 启动：美国站当地昨日最晚在北京 16:00 结束
+# （America/Los_Angeles 冬令时 00:00 = 北京 16:00；夏令时 15:00），
+# 留 5 分钟缓冲，保证 17:00 工作台读取时昨日状态已生成。
+# 只跑 mdm.sellersprite_own_review_target 启用的父ASIN，近7天滚动复查；
+# 默认每班最多 120 次请求（owner 已停月报，默认不再预留），未轮到父体显式写 unknown 状态。
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+ExecStart=/opt/shujuku/current/scripts/run_with_lock.sh /opt/shujuku/shared/run/company-data-nightly.lock 600 /opt/shujuku/venv/bin/python scripts/data_platform.py sync-sellersprite-own-reviews-daily
+Nice=10
+CPUQuota=40%
+MemoryHigh=500M
+MemoryMax=800M
+TimeoutStartSec=30min
+
+[Install]
+WantedBy=multi-user.target

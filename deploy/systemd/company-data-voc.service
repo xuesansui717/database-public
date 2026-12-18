@@ -1,0 +1,23 @@
+[Unit]
+Description=Company data platform Lingxing Voice of Buyer daily snapshot
+After=network-online.target company-data-returns.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+Environment=SYNC_PAGE_PROGRESS=0
+ExecStart=/usr/bin/flock --exclusive --wait 21600 /opt/shujuku/shared/run/company-data-nightly.lock /opt/shujuku/venv/bin/python scripts/data_platform.py sync-voc
+Nice=10
+CPUQuota=50%
+MemoryHigh=512M
+MemoryMax=768M
+TimeoutStartSec=30m
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+[Unit]
+Description=Trigger Lingxing ERP listing auto-pair at 10:00 and 15:00 Asia/Shanghai
+
+[Timer]
+# 业务要求：每天北京时间 10:00、15:00 各替人点一次领星「自动配对」
+# （按后台已配置的款号前缀规则，把未配对的 SKU/MSKU 配对）。
+# 这是对外触发动作：不抢 company-data-nightly.lock，也不进主流水线。
+# 失败（含 auth-token 过期）由 service 的 OnFailure=alert@%N.service 发飞书；
+# 换 token 见 docs/runbooks/领星Listing自动配对定时触发.md。
+OnCalendar=*-*-* 10,15:00:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-lingxing-auto-pair.service
+
+[Install]
+WantedBy=timers.target

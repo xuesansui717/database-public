@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily company_data PostgreSQL backup trigger
+
+[Timer]
+OnCalendar=*-*-* 03:17:00 Asia/Shanghai
+# root crontab 本身没有"错过时间窗口补跑"的能力(ECS重启/宕机正好跨过03:17就彻底跳过当天)。
+# Persistent=true 让备份在下次系统启动时补跑错过的一次，这是相对crontab的改进，不是行为倒退。
+Persistent=true
+
+[Install]
+WantedBy=timers.target

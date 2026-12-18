@@ -1,0 +1,14 @@
+[Unit]
+Description=Refresh purchase receipts and inbound orders hourly from 10:00 through 20:00
+
+[Timer]
+# 2026-11-05 由"10:00-20:00 每 30 分钟"改为"每小时"：实测 24 小时 21 班、
+# 431 次领星请求，只带来约 26 行/天的收货与入库变化；加密到 30 分钟收益很低，
+# 却频繁与夜间流水线争锁。需要更密时用 systemctl start 手工补一班即可。
+OnCalendar=*-*-* 10..20:00:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-data-purchase-receipts-inbound.service
+
+[Install]
+WantedBy=timers.target

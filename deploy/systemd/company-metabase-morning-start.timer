@@ -1,0 +1,11 @@
+[Unit]
+Description=Start Metabase daily at 06:00
+
+[Timer]
+OnCalendar=*-*-* 06:00:00 Asia/Shanghai
+AccuracySec=1min
+Persistent=false
+Unit=company-metabase-morning-start.service
+
+[Install]
+WantedBy=timers.target

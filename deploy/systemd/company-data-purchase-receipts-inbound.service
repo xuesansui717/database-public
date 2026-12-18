@@ -1,0 +1,29 @@
+[Unit]
+Description=Company data platform purchase receipts and inbound orders refresh
+OnFailure=alert@%N.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# 抢不到锁（夜间流水线正在跑）时按"本班跳过"处理并返回 0，
+# 避免把合理跳过记成 FAILURE 污染 systemctl --failed。
+# 2026-11-05：由 flock --wait 21600（排队 6 小时）改为 15 分钟放弃。
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+# 2026-11-10：更新窗口 30 天 -> 3 天。实测每轮约 12 行变化/431 次请求，
+# 而接口按更新窗口翻页，请求数近似与天数线性；缩短窗口只减少重读，不影响完整性。
+ExecStart=/opt/shujuku/current/scripts/run_with_lock.sh /opt/shujuku/shared/run/company-data-nightly.lock 900 /opt/shujuku/venv/bin/python scripts/data_platform.py sync-purchase --receipts-only --update-lookback-days 3
+ExecStart=/opt/shujuku/current/scripts/run_with_lock.sh /opt/shujuku/shared/run/company-data-nightly.lock 900 /opt/shujuku/venv/bin/python scripts/data_platform.py sync-purchase --inbound-only --update-lookback-days 3
+Nice=10
+CPUQuota=80%
+MemoryHigh=1000M
+MemoryMax=1400M
+TimeoutStartSec=1h
+
+[Install]
+WantedBy=multi-user.target

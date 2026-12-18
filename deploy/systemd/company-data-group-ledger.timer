@@ -1,0 +1,11 @@
+[Unit]
+Description=Sync company-bots group-ledger daily order snapshots every day
+
+[Timer]
+OnCalendar=*-*-* 06:30:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-data-group-ledger.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,23 @@
+[Unit]
+Description=Company data platform Lingxing FBA order item sync
+After=network-online.target company-data-fba-shipments.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+Environment=SYNC_PAGE_PROGRESS=0
+ExecStart=/usr/bin/flock --exclusive --wait 21600 /opt/shujuku/shared/run/company-data-nightly.lock /opt/shujuku/venv/bin/python scripts/data_platform.py sync-returns --resources fba_order_item
+Nice=10
+CPUQuota=80%
+MemoryHigh=1000M
+MemoryMax=1400M
+TimeoutStartSec=3h
+
+[Install]
+WantedBy=multi-user.target

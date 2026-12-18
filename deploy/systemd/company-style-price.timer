@@ -1,0 +1,12 @@
+[Unit]
+Description=Sync style lifecycle price comparison at 09:00 and 13:30 Asia/Shanghai
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 Asia/Shanghai
+OnCalendar=*-*-* 13:30:00 Asia/Shanghai
+Persistent=true
+AccuracySec=1min
+Unit=company-style-price.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Stop Metabase during the overnight low-memory window
+OnFailure=alert@%N.service
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker stop company-metabase
+TimeoutStartSec=120

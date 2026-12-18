@@ -1,0 +1,20 @@
+[Unit]
+Description=Trigger Lingxing ERP listing auto-pair (web gateway)
+OnFailure=alert@%N.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=HOME=/opt/shujuku
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/shujuku/venv/bin/python scripts/trigger_lingxing_auto_pair.py
+Nice=10
+TimeoutStartSec=5min
+
+[Install]
+WantedBy=multi-user.target

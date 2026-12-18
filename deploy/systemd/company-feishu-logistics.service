@@ -1,0 +1,24 @@
+[Unit]
+Description=Sync recent FBA logistics data to Feishu Base
+OnFailure=alert@%N.service
+After=network-online.target company-data-nightly.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+EnvironmentFile=/opt/logistics-sync-db/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+ExecStart=/usr/bin/flock --exclusive --wait 21600 /opt/logistics-sync-db/shared/logistics-pipeline.lock /opt/logistics-sync-db/venv/bin/python scripts/sync_feishu_logistics.py --months 3
+Nice=10
+CPUQuota=60%
+MemoryHigh=800M
+MemoryMax=1200M
+TimeoutStartSec=3h
+
+[Install]
+WantedBy=multi-user.target

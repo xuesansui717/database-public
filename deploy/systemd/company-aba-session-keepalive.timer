@@ -1,0 +1,15 @@
+[Unit]
+Description=Keep the Lingxing ads session alive every 6 hours
+
+[Timer]
+# 领星广告会话是"闲置约 49 小时即失效"，不是固定有效期。每 6 小时用它查一次
+# 最小结果集，计时就重新开始，服务器端因此可以长期自持；
+# 真正的重新登录只在 Cookie 绝对有效期（约 7 天）到达时才需要，由 Mac 侧
+# com.company.lingxing-session-refresh 兜底。
+OnCalendar=*-*-* 00/6:20:00 Asia/Shanghai
+Persistent=true
+AccuracySec=5min
+Unit=company-aba-session-keepalive.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,26 @@
+[Unit]
+Description=Feishu OAuth gateway for Company BI
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=FEISHU_BI_HOST=127.0.0.1
+Environment=FEISHU_BI_PORT=8010
+ExecStart=/opt/shujuku/venv/bin/python -m bi_bridge.app
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+MemoryMax=256M
+CPUQuota=30%
+
+[Install]
+WantedBy=multi-user.target

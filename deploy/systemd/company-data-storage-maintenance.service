@@ -1,0 +1,29 @@
+[Unit]
+Description=Weekly STG fact storage maintenance (retention purge)
+OnFailure=alert@%N.service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# 每周一次回收 STG 事实层的超期行（迁移 095/096）。
+# 只删「meta.stg_resource_retention」里配置的叶子事实表，按业务日期列判定；
+# 下游 DWD/DWS 全部按窗口增量 upsert，删除窗口外的 STG 行不影响已落库事实。
+# 复用夜间流水线锁 + 15 分钟等待：与 07:00/14:30 流水线或采购/物流任务重叠时直接跳过，
+# 由下周补跑（run_with_lock.sh 返回 0，不污染 systemctl --failed）。
+# 不做 VACUUM FULL：删除只释放表内可复用空间，这正是本任务的目标（止住增长）。
+User=datasync
+Group=datasync
+WorkingDirectory=/opt/shujuku/current
+EnvironmentFile=/opt/shujuku/shared/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=DATA_PLATFORM_LOCK_DIR=/opt/shujuku/shared/run
+ExecStart=/opt/shujuku/current/scripts/run_with_lock.sh /opt/shujuku/shared/run/company-data-nightly.lock 900 /opt/shujuku/venv/bin/python scripts/purge_storage.py --execute --with-ods --batch-rows 50000 --pause-seconds 0.3 --max-minutes 90 --ods-call-max-minutes 30
+Nice=15
+CPUQuota=50%
+MemoryHigh=300M
+MemoryMax=500M
+TimeoutStartSec=2h
+
+[Install]
+WantedBy=multi-user.target

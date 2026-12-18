@@ -1,0 +1,6 @@
+# mcp_query_server 独立依赖（不进项目根 requirements.txt，避免影响生产同步机）
+# 安装：.venv/bin/pip install -r mcp_query_server/requirements-dev.txt
+mcp>=2,<3
+psycopg[binary]>=3.2,<4
+python-dotenv>=1.0,<2
+pytest>=8
